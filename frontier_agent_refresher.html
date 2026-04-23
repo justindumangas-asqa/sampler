@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontier Agent Refresher — Quality Standards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --muted: #8a91a8;
+    --accent: #4f7cff;
+    --accent-glow: rgba(79,124,255,0.15);
+    --red: #ff5c5c;
+    --red-bg: rgba(255,92,92,0.1);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.1);
+    --green: #4caf82;
+    --green-bg: rgba(76,175,130,0.1);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(45,212,191,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SHELL */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+  }
+  .logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .logo-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .logo-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+
+  .nav-section { padding: 0 12px; margin-bottom: 8px; }
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-glow); color: var(--accent); border-color: rgba(79,124,255,0.2); }
+  .nav-item.done { color: var(--green); }
+  .nav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; flex-shrink: 0;
+    opacity: 0.5;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+  .nav-item.done .nav-dot { background: var(--green); opacity: 1; }
+
+  .timer-box {
+    margin: 16px 12px 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .timer-label { font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .timer-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); }
+  .timer-controls { display: flex; gap: 6px; margin-top: 8px; }
+  .t-btn {
+    flex: 1; padding: 5px 0;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .t-btn:hover { background: var(--border); color: var(--text); }
+
+  /* MAIN */
+  .main { margin-left: 240px; flex: 1; padding: 48px 56px; max-width: 900px; }
+
+  /* SLIDE */
+  .slide { display: none; animation: fadeIn 0.3s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .tag-intro { color: var(--accent); }
+  .tag-r1 { color: var(--red); }
+  .tag-r2 { color: var(--amber); }
+  .tag-r3 { color: var(--green); }
+  .tag-r4 { color: var(--teal); }
+  .tag-check { color: var(--accent); }
+
+  h1 { font-size: 32px; font-weight: 600; line-height: 1.2; margin-bottom: 8px; }
+  h2 { font-size: 24px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+  .subtitle { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 32px; }
+
+  /* RULE CARD */
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .rule-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .rule-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .rule-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* SCENARIO */
+  .scenario-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .scenario-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .chat-bubble {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 1px solid var(--border);
+  }
+  .chat-bubble .who {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .who-agent { color: var(--accent); }
+  .who-cx { color: var(--amber); }
+
+  .bad-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .bad { background: var(--red-bg); color: var(--red); }
+  .good { background: var(--green-bg); color: var(--green); }
+  .note { background: var(--amber-bg); color: var(--amber); }
+
+  .reveal-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 18px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 8px;
+  }
+  .reveal-btn:hover { background: var(--border); color: var(--text); }
+  .reveal-content { display: none; margin-top: 12px; }
+  .reveal-content.shown { display: block; }
+
+  /* DISCUSSION */
+  .discussion-card {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-glow);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  .discussion-card .d-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .discussion-card p { font-size: 14px; line-height: 1.6; }
+
+  /* GRID */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .info-card .ic-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .info-card .ic-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* QUIZ */
+  .quiz-q { font-size: 15px; font-weight: 500; margin-bottom: 14px; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+  }
+  .quiz-opt:hover { border-color: var(--border2); background: var(--surface2); }
+  .quiz-opt.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-feedback { font-size: 13px; line-height: 1.6; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.f-correct { background: var(--green-bg); color: var(--green); }
+  .quiz-feedback.f-wrong { background: var(--red-bg); color: var(--red); }
+
+  .score-display {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .score-num { font-size: 72px; font-weight: 600; color: var(--accent); line-height: 1; }
+  .score-label { font-size: 16px; color: var(--muted); margin-top: 8px; }
+  .score-msg { font-size: 15px; margin-top: 24px; line-height: 1.7; max-width: 440px; margin-left: auto; margin-right: auto; }
+
+  /* NAV BUTTONS */
+  .nav-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .nav-btns .slide-counter { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    border: none;
+  }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border2); color: var(--muted); }
+  .btn-secondary:hover { color: var(--text); background: var(--border); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6b93ff; }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    position: fixed;
+    top: 0; left: 240px; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 100;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* INTRO HERO */
+  .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 32px 0; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val { font-size: 28px; font-weight: 600; margin-bottom: 4px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* RULE HIGHLIGHT */
+  .rule-highlight {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rule-highlight::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .rh-r1::before { background: var(--red); }
+  .rh-r2::before { background: var(--amber); }
+  .rh-r3::before { background: var(--green); }
+  .rh-r4::before { background: var(--teal); }
+
+  .rh-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .rh-body { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .rh-cases { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .rh-case-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  ul.checklist { list-style: none; padding: 0; }
+  ul.checklist li {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  ul.checklist li:last-child { border-bottom: none; }
+  ul.checklist li::before { content: '—'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+  .facilitator-note {
+    background: rgba(79,124,255,0.07);
+    border: 1px dashed rgba(79,124,255,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .facilitator-note .fn-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .facilitator-note p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressBar"></div>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-tag">Frontier CX</div>
+      <div class="logo-title">Agent Quality Refresher</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Sections</div>
+      <div class="nav-item active" onclick="goTo(0)" id="nav-0"><div class="nav-dot"></div>Overview</div>
+      <div class="nav-item" onclick="goTo(1)" id="nav-1"><div class="nav-dot"></div>The 4 Rules</div>
+      <div class="nav-item" onclick="goTo(2)" id="nav-2"><div class="nav-dot"></div>Rule 1 — False closure</div>
+      <div class="nav-item" onclick="goTo(3)" id="nav-3"><div class="nav-dot"></div>Rule 1 — Scenario</div>
+      <div class="nav-item" onclick="goTo(4)" id="nav-4"><div class="nav-dot"></div>Rule 2 — Account logic</div>
+      <div class="nav-item" onclick="goTo(5)" id="nav-5"><div class="nav-dot"></div>Rule 2 — Scenario</div>
+      <div class="nav-item" onclick="goTo(6)" id="nav-6"><div class="nav-dot"></div>Rule 3 — Self-service trap</div>
+      <div class="nav-item" onclick="goTo(7)" id="nav-7"><div class="nav-dot"></div>Rule 3 — Scenario</div>
+      <div class="nav-item" onclick="goTo(8)" id="nav-8"><div class="nav-dot"></div>Rule 4 — Authentication</div>
+      <div class="nav-item" onclick="goTo(9)" id="nav-9"><div class="nav-dot"></div>Rule 4 — Scenario</div>
+      <div class="nav-item" onclick="goTo(10)" id="nav-10"><div class="nav-dot"></div>Knowledge check</div>
+      <div class="nav-item" onclick="goTo(11)" id="nav-11"><div class="nav-dot"></div>Summary</div>
+    </div>
+
+    <div class="timer-box">
+      <div class="timer-label">Session timer</div>
+      <div class="timer-val" id="timerVal">00:00</div>
+      <div class="timer-controls">
+        <button class="t-btn" id="timerBtn" onclick="toggleTimer()">Start</button>
+        <button class="t-btn" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- SLIDE 0: OVERVIEW -->
+    <div class="slide active" id="slide-0">
+      <div class="slide-tag tag-intro">Facilitator-Led Refresher · 15–20 min</div>
+      <h1>Quality standards refresher</h1>
+      <p class="subtitle">A focused session on the four failure patterns observed across recent chat reviews — and what to do instead.</p>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--red)">7</div>
+          <div class="stat-lbl">Chats reviewed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--red)">7</div>
+          <div class="stat-lbl">Business critical flags</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--amber)">1</div>
+          <div class="stat-lbl">Compliance critical flag</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--green)">4</div>
+          <div class="stat-lbl">Rules we'll cover today</div>
+        </div>
+      </div>
+
+      <div class="facilitator-note">
+        <div class="fn-label">Facilitator note</div>
+        <p>Open by telling the team: "These are real interactions from our queue. No names — the goal is to learn from the patterns, not single anyone out. Every one of these is a recoverable behavior with the right habit."</p>
+      </div>
+
+      <div class="discussion-card">
+        <div class="d-label">Open discussion — 2 min</div>
+        <p>Ask the team: "Think about a chat where you felt confident the issue was resolved. What made you feel that way? Was it what the system showed, or what the customer said?"</p>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter" id="counter-0">1 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" disabled>Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: THE 4 RULES -->
+    <div class="slide" id="slide-1">
+      <div class="slide-tag tag-intro">Foundation</div>
+      <h2>The 4 rules we'll focus on today</h2>
+      <p class="subtitle">These came directly out of the QA review. Each one maps to a real pattern that appeared across multiple chats.</p>
+
+      <div class="rule-highlight rh-r1">
+        <div class="rh-title" style="color:var(--red)">Rule 1 — Don't state completion unless the action is actually done</div>
+        <div class="rh-body">Using "I've processed it" or "you're all set" before confirming the system transaction completed is one of the most damaging habits in chat — because the customer leaves thinking the problem is solved.</div>
+        <div class="rh-cases"><span class="rh-case-tag">Verizon discount</span><span class="rh-case-tag">Unbreakable Wi-Fi</span><span class="rh-case-tag">Deceased account</span></div>
+      </div>
+
+      <div class="rule-highlight rh-r2">
+        <div class="rh-title" style="color:var(--amber)">Rule 2 — Verify account logic before explaining it</div>
+        <div class="rh-body">Plausible-sounding explanations based on unverified assumptions are worse than saying "let me confirm what's actually showing." A confident wrong answer is harder to fix than an honest pause.</div>
+        <div class="rh-cases"><span class="rh-case-tag">Autopay / Lifeline</span><span class="rh-case-tag">Restocking fee credit</span></div>
+      </div>
+
+      <div class="rule-highlight rh-r3">
+        <div class="rh-title" style="color:var(--green)">Rule 3 — Self-service supplements; it doesn't replace in-lane handling</div>
+        <div class="rh-body">Directing a customer to the app or website is only appropriate when the issue is resolved and the tool is a convenience. It is never a substitute for handling a blocked or unresolved issue.</div>
+        <div class="rh-cases"><span class="rh-case-tag">Deceased account</span><span class="rh-case-tag">Verizon linking</span></div>
+      </div>
+
+      <div class="rule-highlight rh-r4">
+        <div class="rh-title" style="color:var(--teal)">Rule 4 — Authenticate before disclosing any account detail</div>
+        <div class="rh-body">Authentication is the first step, every time. Confirming an address, phone number, or any account information before completing authentication is a CPNI compliance failure — not just a process miss.</div>
+        <div class="rh-cases"><span class="rh-case-tag">Install address case</span></div>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">2 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: RULE 1 EXPLAINER -->
+    <div class="slide" id="slide-2">
+      <div class="slide-tag tag-r1">Rule 1 of 4</div>
+      <h2>Don't state completion unless the action is done</h2>
+      <p class="subtitle">The gap between "I processed it" and what actually happened on the account is where repeat contacts come from.</p>
+
+      <div class="two-col">
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--red)">What we saw</div>
+          <div class="ic-body">In the Verizon discount chat, the agent said "I will process it" and later "I have successfully set everything here." The real action was sending the customer an email so she could complete the linking herself. The discount was never activated.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--red)">Why it matters</div>
+          <div class="ic-body">The customer left the chat believing the discount was live. When the next bill arrived without it, she called back frustrated — and the prior agent's notes created a credibility problem for the team.</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-num">The standard</div>
+        <div class="rule-title">Only describe what is confirmed as complete in the system.</div>
+        <div class="rule-body">If you sent a link: say "I've sent you a link to complete the account linking." If a credit was applied: say "The credit shows on the account now." If an action is pending: say "This will reflect on your next bill cycle — here's what to expect."</div>
+      </div>
+
+      <ul class="checklist">
+        <li>Before saying "done," confirm the system shows the change</li>
+        <li>If something requires customer action to complete, say so explicitly</li>
+        <li>If something takes time to reflect, give a specific timeframe — not "it'll update"</li>
+        <li>Never use "all set" or "taken care of" as a shortcut to close the chat</li>
+      </ul>
+
+      <div class="nav-btns">
+        <div class="slide-counter">3 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: RULE 1 SCENARIO -->
+    <div class="slide" id="slide-3">
+      <div class="slide-tag tag-r1">Rule 1 — Scenario practice</div>
+      <h2>What would you say?</h2>
+      <p class="subtitle">A customer wants to link their Frontier and Verizon accounts to get the discount. You've emailed them the FAQ link. How do you close this?</p>
+
+      <div class="facilitator-note">
+        <div class="fn-label">Facilitator note</div>
+        <p>Read the scenario aloud. Ask 2–3 agents to give their closing statement before revealing the bad vs. good examples below.</p>
+      </div>
+
+      <div class="scenario-box">
+        <div class="scenario-label">Agent response options</div>
+        <div class="bad-tag bad">Option A — What we saw in the QA review</div>
+        <div class="chat-bubble">
+          <div class="who who-agent">Agent</div>
+          "I have successfully set everything here on your account. The discount will reflect on your next billing cycle. Is there anything else I can help you with today?"
+        </div>
+        <button class="reveal-btn" onclick="toggleReveal(this)">Show what's wrong with this →</button>
+        <div class="reveal-content">
+          <div class="bad-tag bad">Problem</div>
+          <div class="chat-bubble" style="border-color:var(--red)">Nothing was "set" on the account. The agent sent an email. The customer still has to log in, click the link, and complete the linking herself. If she doesn't do that, the discount never applies — and she has no idea.</div>
+        </div>
+      </div>
+
+      <div class="scenario-box">
+        <div class="scenario-label">Better approach</div>
+        <div class="bad-tag good">Option B — Accurate and complete</div>
+        <div class="chat-bubble">
+          <div class="who who-agent">Agent</div>
+          "I've sent the account linking instructions to your email. You'll need to click the link and complete the steps to activate the Verizon discount — it takes just a few minutes. Once that's done, the discount will show on your next bill. Would you like me to walk you through what to expect?"
+        </div>
+      </div>
+
+      <div class="discussion-card">
+        <div class="d-label">Discussion — 2 min</div>
+        <p>Ask the team: "What's the difference in how the customer feels after each of those? Which one creates a repeat contact, and why?"</p>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">4 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: RULE 2 EXPLAINER -->
+    <div class="slide" id="slide-4">
+      <div class="slide-tag tag-r2">Rule 2 of 4</div>
+      <h2>Verify account logic before explaining it</h2>
+      <p class="subtitle">A confident wrong answer is harder to fix than an honest "let me confirm." Customers remember what we told them — and so does the next agent who pulls the notes.</p>
+
+      <div class="two-col">
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--amber)">What we saw — Autopay case</div>
+          <div class="ic-body">The agent explained that the Auto Pay discount wasn't applying because the customer already had a Lifeline discount — and only one discount can apply at a time. That logic sounds reasonable. It was completely wrong. The real reason: the Auto Pay draft didn't process last cycle because the balance was under $1.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--amber)">What we saw — Restocking fee case</div>
+          <div class="ic-body">A prior $50 waiver already existed on the account. The agent processed a second credit — "resolving" the issue from the customer's view, but creating a duplicate waiver from the company's view. He acted on the symptom without checking account state first.</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-num">The standard</div>
+        <div class="rule-title">Investigate first. Explain only what the system confirms.</div>
+        <div class="rule-body">When a customer asks why something looks wrong on their bill, your first move is to pull up the account history and transaction log — not to build a plausible explanation. The answer has to match what the system shows, not what sounds like it should be true.</div>
+      </div>
+
+      <ul class="checklist">
+        <li>Check billing history, draft log, and discount flags before explaining a billing discrepancy</li>
+        <li>If you're not certain of the cause, say "Let me verify exactly what's showing on my end" — not a guess</li>
+        <li>Before applying any credit, confirm whether one already exists for the same charge</li>
+        <li>If the system shows something unexpected, escalate rather than improvise an explanation</li>
+      </ul>
+
+      <div class="nav-btns">
+        <div class="slide-counter">5 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: RULE 2 SCENARIO -->
+    <div class="slide" id="slide-5">
+      <div class="slide-tag tag-r2">Rule 2 — Scenario practice</div>
+      <h2>What would you say?</h2>
+      <p class="subtitle">A customer enrolled in Auto Pay on March 19. Their bill is still showing the higher amount and the Auto Pay discount isn't reflecting. They want to know why.</p>
+
+      <div class="facilitator-note">
+        <div class="fn-label">Facilitator note</div>
+        <p>Before revealing either option, ask the team: "What's the first thing you'd do in the account before you respond to this customer?"</p>
+      </div>
+
+      <div class="scenario-box">
+        <div class="bad-tag bad">What we saw — Wrong investigation, wrong answer</div>
+        <div class="chat-bubble">
+          <div class="who who-agent">Agent</div>
+          "I can see the reason the Auto Pay discount isn't applying is because you're currently receiving a Lifeline discount of $13.14. Our system only allows one discount to apply at a time, so the Lifeline benefit is taking priority."
+        </div>
+        <button class="reveal-btn" onclick="toggleReveal(this)">Show what's wrong →</button>
+        <div class="reveal-content">
+          <div class="bad-tag bad">Problem</div>
+          <div class="chat-bubble" style="border-color:var(--red)">This explanation is factually incorrect. The draft didn't process last cycle because the balance was under $1 — not because of a Lifeline conflict. The agent built a logical-sounding explanation without checking the draft log. Now the customer has wrong information about how her discounts work.</div>
+        </div>
+      </div>
+
+      <div class="scenario-box">
+        <div class="bad-tag good">Correct approach</div>
+        <div class="chat-bubble">
+          <div class="who who-agent">Agent</div>
+          "Great question — let me pull up the billing and draft history to see exactly what happened with the Auto Pay enrollment. [Reviews system] I can see what's going on: when the Auto Pay draft was scheduled to run, the balance at that time was under $1, so the draft didn't process. Because the actual payment didn't pull, the discount hasn't qualified yet. It should apply starting with your next cycle. Does that make sense?"
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">6 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: RULE 3 EXPLAINER -->
+    <div class="slide" id="slide-6">
+      <div class="slide-tag tag-r3">Rule 3 of 4</div>
+      <h2>Self-service supplements — it doesn't replace handling</h2>
+      <p class="subtitle">The MyFrontier app and Frontier.com are tools for customers who can access them and whose issue has already been resolved. They are not exits for chats that are still open.</p>
+
+      <div class="two-col">
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--green)">When self-service is appropriate</div>
+          <div class="ic-body">The issue is fully resolved in-lane. The customer has account access. You're pointing them to a feature for future convenience — not using it to close an open problem.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--red)">When it's not appropriate</div>
+          <div class="ic-body">The customer has already said they can't access the account. The issue isn't resolved yet. The app/website referral would require the customer to figure out something the agent hasn't explained.</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-num">The case that shows this most clearly</div>
+        <div class="rule-title">Deceased fiancé account — both failures in one chat</div>
+        <div class="rule-body">The customer stated upfront she didn't have account access. She needed to pay the bill and transfer the account into her name. The agent first directed her to MyFrontier / Frontier.com to make a payment — after she had already said she couldn't access the account. The agent also didn't provide the Supersedure process for ownership transfer. Both needs left the chat unresolved.</div>
+      </div>
+
+      <ul class="checklist">
+        <li>When a customer says they can't access an account, take that at face value — don't default to self-service</li>
+        <li>Ask yourself: "Is this referral solving their problem, or closing my chat?"</li>
+        <li>For payment on a suspended account with no access: provide 1-800-921-8101 directly</li>
+        <li>For account ownership change due to bereavement: follow the Supersedure process — don't defer to callback without explaining next steps</li>
+      </ul>
+
+      <div class="nav-btns">
+        <div class="slide-counter">7 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: RULE 3 SCENARIO -->
+    <div class="slide" id="slide-7">
+      <div class="slide-tag tag-r3">Rule 3 — Scenario practice</div>
+      <h2>What would you do?</h2>
+      <p class="subtitle">A customer contacts chat. Her fiancé recently passed away. She doesn't have account access. The account is suspended for non-payment. She wants to pay the bill and transfer the account to her name.</p>
+
+      <div class="facilitator-note">
+        <div class="fn-label">Facilitator note</div>
+        <p>This is a sensitive scenario. Ask the team: "Before we even think about process — what's the tone you'd set at the start of this chat?" Then walk through the two paths below.</p>
+      </div>
+
+      <div class="scenario-box">
+        <div class="bad-tag bad">What we saw</div>
+        <div class="chat-bubble"><div class="who who-agent">Agent</div>"To make a payment you can use the MyFrontier app or visit Frontier.com."</div>
+        <div class="chat-bubble"><div class="who who-cx">Customer</div>"I told you I don't have account access."</div>
+        <div class="chat-bubble"><div class="who who-agent">Agent</div>"In that case please call 1-800-921-8101 where a live agent can assist with payment."</div>
+        <button class="reveal-btn" onclick="toggleReveal(this)">Show full problem →</button>
+        <div class="reveal-content">
+          <div class="bad-tag bad">Problems</div>
+          <div class="chat-bubble" style="border-color:var(--red)">1. Self-service referral after customer already said she had no access.<br>2. Name transfer deferred without explaining Supersedure steps or what to bring.<br>3. No empathy acknowledgment for the bereavement context.<br>4. Chat ended with neither need (payment nor ownership change) actually addressed in-lane.</div>
+        </div>
+      </div>
+
+      <div class="scenario-box">
+        <div class="bad-tag good">Better path</div>
+        <div class="chat-bubble"><div class="who who-agent">Agent</div>"I'm so sorry for your loss. I want to make sure we take care of this for you. Since you don't have login access, I'll connect you directly with our team who can process the payment over the phone — that number is 1-800-921-8101. For the account transfer, that process is called a Supersedure. Here's what you'll need to have ready when you call: [documentation list]. Would it help if I noted everything on the account so the next team member has full context?"</div>
+      </div>
+
+      <div class="discussion-card">
+        <div class="d-label">Discussion — 2 min</div>
+        <p>Ask the team: "What's one thing from the better path you could add to a chat like this right now, even before doing any training on Supersedure?"</p>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">8 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: RULE 4 EXPLAINER -->
+    <div class="slide" id="slide-8">
+      <div class="slide-tag tag-r4">Rule 4 of 4</div>
+      <h2>Authenticate before disclosing any account detail</h2>
+      <p class="subtitle">This is the only rule in this set that is a compliance requirement — not just a quality standard. There are no exceptions.</p>
+
+      <div class="rule-card" style="border-color:var(--teal);border-width:1px">
+        <div class="rule-num">What happened — Install address case</div>
+        <div class="rule-title" style="color:var(--teal)">The agent confirmed the full address without any authentication — at any point in the chat.</div>
+        <div class="rule-body">The customer contacted about an upcoming installation and wanted to verify the address and confirm rear-apartment access. The agent confirmed the address shown in the system — before authenticating the account, and without any authentication being completed afterward. That is a CPNI breach.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--teal)">What CPNI means in practice</div>
+          <div class="ic-body">Customer Proprietary Network Information includes account details, address, services, billing — anything tied to the account. Disclosing any of it before confirming identity violates federal privacy protections, not just internal policy.</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-title" style="color:var(--red)">The exact sequence that's required</div>
+          <div class="ic-body">1. Customer contacts. 2. You authenticate (name, PIN, security Q, or other approved method). 3. Only after authentication do you pull up or discuss any account detail. Authentication first — always, no exceptions.</div>
+        </div>
+      </div>
+
+      <ul class="checklist">
+        <li>Authentication happens before you look up, confirm, or discuss any account information</li>
+        <li>If a customer is in a hurry or seems frustrated by the step — complete it anyway, empathetically</li>
+        <li>If authentication cannot be completed, you cannot proceed with account-specific discussion</li>
+        <li>Document authentication completion in every chat</li>
+      </ul>
+
+      <div class="nav-btns">
+        <div class="slide-counter">9 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: RULE 4 SCENARIO -->
+    <div class="slide" id="slide-9">
+      <div class="slide-tag tag-r4">Rule 4 — Scenario practice</div>
+      <h2>Spot the compliance failure</h2>
+      <p class="subtitle">Read the exchange below. Identify exactly where the failure occurs and what the agent should have done instead.</p>
+
+      <div class="facilitator-note">
+        <div class="fn-label">Facilitator note</div>
+        <p>Display the chat exchange. Ask the team to call out the exact moment the failure happens before revealing the answer.</p>
+      </div>
+
+      <div class="scenario-box">
+        <div class="scenario-label">Chat transcript — installation day inquiry</div>
+        <div class="chat-bubble"><div class="who who-cx">Customer</div>"Hi, I have an install scheduled for today and I want to make sure the address is right. It's the South unit and the technician needs to use the alley entrance."</div>
+        <div class="chat-bubble"><div class="who who-agent">Agent</div>"Hi! I'm happy to help with that. Let me pull up your account. I can see the install address is [full address]. That matches what we have on file."</div>
+        <div class="chat-bubble"><div class="who who-cx">Customer</div>"Great, and the alley access note — is that documented for the tech?"</div>
+        <div class="chat-bubble"><div class="who who-agent">Agent</div>"Yes, everything looks good on our end. The technician will arrive at that address. Can I help with anything else?"</div>
+        <button class="reveal-btn" onclick="toggleReveal(this)">Reveal the failures →</button>
+        <div class="reveal-content">
+          <div class="bad-tag bad">Failure 1 — CPNI / Authentication</div>
+          <div class="chat-bubble" style="border-color:var(--red)">The agent confirmed the full address in the second message — before any authentication occurred. The customer was never asked to verify their identity. This is a CPNI violation regardless of whether the caller is the actual account holder.</div>
+          <div class="bad-tag bad" style="margin-top:10px">Failure 2 — Incomplete order handling</div>
+          <div class="chat-bubble" style="border-color:var(--amber)">The agent said "everything looks good" but never confirmed whether the rear-alley access note was actually documented for the technician. The customer's core concern (access instructions for the tech) was not verified — just assumed.</div>
+        </div>
+      </div>
+
+      <div class="discussion-card">
+        <div class="d-label">Discussion — 1 min</div>
+        <p>Ask: "What's one sentence you'd use to authenticate smoothly when a customer comes in already telling you what they need — without making it feel like a roadblock?"</p>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">10 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: QUIZ -->
+    <div class="slide" id="slide-10">
+      <div class="slide-tag tag-check">Knowledge check</div>
+      <h2>Quick check — 4 questions</h2>
+      <p class="subtitle">Individual responses — no group discussion yet. Facilitator reveal after each question.</p>
+
+      <div id="quiz-container">
+
+        <div class="quiz-q">1. A customer asks why their Auto Pay discount isn't applying. You believe it's because they have a Lifeline credit. What should you do first?</div>
+        <div class="quiz-options" id="q1-opts">
+          <button class="quiz-opt" onclick="answer(this,'q1',false,'q1-fb')">A. Explain the Lifeline / Auto Pay overlap rule to the customer</button>
+          <button class="quiz-opt" onclick="answer(this,'q1',true,'q1-fb')">B. Pull up the billing and draft history to confirm the actual reason before explaining anything</button>
+          <button class="quiz-opt" onclick="answer(this,'q1',false,'q1-fb')">C. Apply a manual credit to resolve the discrepancy</button>
+        </div>
+        <div class="quiz-feedback f-correct" id="q1-fb-correct">Correct. Verify account state first. The explanation must match what the system actually shows — not what sounds most likely.</div>
+        <div class="quiz-feedback f-wrong" id="q1-fb-wrong">Not quite. Before explaining any account logic, you need to verify the actual cause in the system. The plausible explanation isn't always the right one.</div>
+
+        <div class="quiz-q" style="margin-top:24px">2. You've sent a customer the Verizon account-linking FAQ by email. How do you close the chat?</div>
+        <div class="quiz-options" id="q2-opts">
+          <button class="quiz-opt" onclick="answer(this,'q2',false,'q2-fb')">A. "I've successfully linked your accounts. The discount will appear on your next bill."</button>
+          <button class="quiz-opt" onclick="answer(this,'q2',false,'q2-fb')">B. "Everything is all set on my end — you're good to go!"</button>
+          <button class="quiz-opt" onclick="answer(this,'q2',true,'q2-fb')">C. "I've sent you the linking instructions by email. You'll need to complete the steps there to activate the discount — it should show on your next bill once that's done."</button>
+        </div>
+        <div class="quiz-feedback f-correct" id="q2-fb-correct">Correct. Describe only what is actually done. The customer completing the link is a required step — and they need to know that.</div>
+        <div class="quiz-feedback f-wrong" id="q2-fb-wrong">That phrasing overstates what was completed. The discount hasn't been activated — the customer still has an action to take. Be accurate about what's done vs. what's pending.</div>
+
+        <div class="quiz-q" style="margin-top:24px">3. A customer says "I don't have access to the account" and needs to make a payment. What's the correct move?</div>
+        <div class="quiz-options" id="q3-opts">
+          <button class="quiz-opt" onclick="answer(this,'q3',false,'q3-fb')">A. Direct them to MyFrontier app or Frontier.com</button>
+          <button class="quiz-opt" onclick="answer(this,'q3',true,'q3-fb')">B. Provide 1-800-921-8101 where a live agent can process the payment for them</button>
+          <button class="quiz-opt" onclick="answer(this,'q3',false,'q3-fb')">C. Ask them to have the account holder contact us instead</button>
+        </div>
+        <div class="quiz-feedback f-correct" id="q3-fb-correct">Correct. When self-service is not accessible to the customer, point them to a channel that works for their situation — not the one that's easiest to send.</div>
+        <div class="quiz-feedback f-wrong" id="q3-fb-wrong">The customer already said they don't have account access. Self-service or requiring the account holder defeats the purpose. The phone number for live-agent payment assistance is 1-800-921-8101.</div>
+
+        <div class="quiz-q" style="margin-top:24px">4. A customer contacts about their install and immediately starts telling you the address they expect the tech to arrive at. When do you authenticate?</div>
+        <div class="quiz-options" id="q4-opts">
+          <button class="quiz-opt" onclick="answer(this,'q4',false,'q4-fb')">A. After confirming the address matches what's in the system</button>
+          <button class="quiz-opt" onclick="answer(this,'q4',false,'q4-fb')">B. At the end of the chat before closing</button>
+          <button class="quiz-opt" onclick="answer(this,'q4',true,'q4-fb')">C. Before accessing or confirming any account information — the first step, every time</button>
+        </div>
+        <div class="quiz-feedback f-correct" id="q4-fb-correct">Correct. Authentication is always first — regardless of what the customer has already told you. Confirming account details before authentication is a CPNI compliance failure.</div>
+        <div class="quiz-feedback f-wrong" id="q4-fb-wrong">Authentication must happen before you access or confirm any account detail. Doing it after means protected information was already disclosed to an unverified individual.</div>
+
+        <div id="score-area" style="display:none">
+          <div class="score-display">
+            <div class="score-num" id="scoreNum">0/4</div>
+            <div class="score-label">Knowledge check complete</div>
+            <div class="score-msg" id="scoreMsg"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">11 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: SUMMARY -->
+    <div class="slide" id="slide-11">
+      <div class="slide-tag tag-intro">Wrap-up</div>
+      <h2>The 4 rules — take them with you</h2>
+      <p class="subtitle">These aren't new concepts. They're habits. The goal today is to name the pattern so it's easier to catch in the moment.</p>
+
+      <div class="rule-highlight rh-r1">
+        <div class="rh-title" style="color:var(--red)">1. Only state completion when the action is confirmed done in the system.</div>
+        <div class="rh-body">If something requires customer action, a future cycle, or a follow-up — say so. "You're all set" is earned, not assumed.</div>
+      </div>
+      <div class="rule-highlight rh-r2">
+        <div class="rh-title" style="color:var(--amber)">2. Investigate account state before explaining account logic.</div>
+        <div class="rh-body">Pull the history. Confirm the cause. Then speak. A plausible explanation that's wrong is worse than a honest "let me check."</div>
+      </div>
+      <div class="rule-highlight rh-r3">
+        <div class="rh-title" style="color:var(--green)">3. Self-service is a convenience — not an exit for unresolved issues.</div>
+        <div class="rh-body">If the customer says they can't access the app or site — that door is closed. Find the right channel for their situation.</div>
+      </div>
+      <div class="rule-highlight rh-r4">
+        <div class="rh-title" style="color:var(--teal)">4. Authenticate first. Every chat. No exceptions.</div>
+        <div class="rh-body">Before you confirm an address, pull an account, or discuss any detail — verify who you're talking to. This is compliance, not preference.</div>
+      </div>
+
+      <div class="discussion-card" style="margin-top:24px">
+        <div class="d-label">Facilitator closing — 2 min</div>
+        <p>Ask each agent: "Which one of these four is the hardest for you personally — and what's one thing you'll do differently in your next chat?" Go around the room. No wrong answers.</p>
+      </div>
+
+      <div class="nav-btns">
+        <div class="slide-counter">12 / 12</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="prev()">← Back</button>
+          <button class="btn btn-primary" disabled>Complete</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let current = 0;
+  const total = 12;
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let timerRunning = false;
+  let scores = {};
+  let correctCount = 0;
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    document.getElementById('nav-' + current).classList.remove('active');
+    if (current < n) document.getElementById('nav-' + current).classList.add('done');
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    document.getElementById('nav-' + current).classList.remove('done');
+    document.getElementById('nav-' + current).classList.add('active');
+    updateProgress();
+    window.scrollTo(0,0);
+  }
+
+  function next() { if (current < total - 1) goTo(current + 1); }
+  function prev() { if (current > 0) goTo(current - 1); }
+
+  function updateProgress() {
+    const pct = ((current) / (total - 1)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  function toggleReveal(btn) {
+    const content = btn.nextElementSibling;
+    if (content.classList.contains('shown')) {
+      content.classList.remove('shown');
+      btn.textContent = btn.textContent.replace('Hide', 'Show').replace('↑','→');
+    } else {
+      content.classList.add('shown');
+      btn.textContent = btn.textContent.replace('→','↑').replace('Show','Hide');
+    }
+  }
+
+  function answer(btn, qid, isCorrect, fbId) {
+    if (scores[qid] !== undefined) return;
+    scores[qid] = isCorrect;
+    if (isCorrect) correctCount++;
+
+    const opts = btn.parentElement.querySelectorAll('.quiz-opt');
+    opts.forEach(o => { o.disabled = true; });
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    const correctFb = document.getElementById(fbId + '-correct');
+    const wrongFb = document.getElementById(fbId + '-wrong');
+    if (isCorrect) { correctFb.classList.add('show'); }
+    else { wrongFb.classList.add('show'); }
+
+    if (Object.keys(scores).length === 4) {
+      setTimeout(() => {
+        const sa = document.getElementById('score-area');
+        sa.style.display = 'block';
+        document.getElementById('scoreNum').textContent = correctCount + '/4';
+        const msgs = [
+          'Keep working on it — review the scenarios again and bring questions to your team lead.',
+          'Good start — revisit the rules you missed and try the scenarios once more.',
+          'Nice work — you\'ve got a solid handle on these. Stay sharp on the one you missed.',
+          'Perfect score — you\'re ready. Pass this on to a peer who needs it.'
+        ];
+        document.getElementById('scoreMsg').textContent = msgs[correctCount];
+      }, 400);
+    }
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById('timerBtn').textContent = 'Resume';
+    } else {
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const s = String(timerSeconds % 60).padStart(2, '0');
+        document.getElementById('timerVal').textContent = m + ':' + s;
+        if (timerSeconds >= 1200) {
+          document.getElementById('timerVal').style.color = '#ff5c5c';
+        } else if (timerSeconds >= 900) {
+          document.getElementById('timerVal').style.color = '#f5a623';
+        }
+      }, 1000);
+      timerRunning = true;
+      document.getElementById('timerBtn').textContent = 'Pause';
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerSeconds = 0;
+    document.getElementById('timerVal').textContent = '00:00';
+    document.getElementById('timerVal').style.color = 'var(--text)';
+    document.getElementById('timerBtn').textContent = 'Start';
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
